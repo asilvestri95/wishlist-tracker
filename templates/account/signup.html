@@ -1,0 +1,31 @@
+{% extends "account/base.html" %}
+
+{% block account_title %}Create your account{% endblock %}
+
+{% block account_content %}
+<form method="post" action="{% url 'account_signup' %}" class="space-y-4">
+  {% csrf_token %}
+  {% for field in form %}
+    <label class="block text-xs text-zinc-400">
+      {{ field.label }}
+      <input name="{{ field.name }}"
+             type="{% if 'password' in field.name %}password{% elif field.name == 'email' %}email{% else %}text{% endif %}"
+             {% if field.value %}value="{{ field.value }}"{% endif %}
+             class="mt-1 w-full rounded-md bg-ink-800 ring-1 ring-ink-700 px-3 py-2 text-sm focus:ring-emerald-500 focus:ring-2">
+      {% if field.errors %}<div class="text-xs text-rose-400 mt-1">{{ field.errors|join:", " }}</div>{% endif %}
+    </label>
+  {% endfor %}
+  {% if form.non_field_errors %}
+    <div class="text-xs text-rose-400">{{ form.non_field_errors|join:", " }}</div>
+  {% endif %}
+  {% if redirect_field_value %}
+    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+  {% endif %}
+  <button class="w-full rounded-md bg-emerald-500 px-4 py-2 text-sm font-medium text-emerald-950 hover:bg-emerald-400">
+    Sign up
+  </button>
+</form>
+<div class="mt-4 text-center text-xs text-zinc-500">
+  Have an account? <a href="{% url 'account_login' %}" class="text-emerald-400 hover:text-emerald-300">Sign in</a>
+</div>
+{% endblock %}

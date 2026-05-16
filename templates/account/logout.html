@@ -1,0 +1,13 @@
+{% extends "account/base.html" %}
+
+{% block account_title %}Sign out{% endblock %}
+
+{% block account_content %}
+<form method="post" action="{% url 'account_logout' %}" class="space-y-4">
+  {% csrf_token %}
+  <p class="text-sm text-zinc-300">Are you sure you want to sign out?</p>
+  <button class="w-full rounded-md bg-rose-500 px-4 py-2 text-sm font-medium text-rose-50 hover:bg-rose-400">
+    Sign out
+  </button>
+</form>
+{% endblock %}

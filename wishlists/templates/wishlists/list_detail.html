@@ -1,0 +1,113 @@
+{% extends "shell.html" %}
+
+{% block title %}{{ wishlist.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-8 py-8">
+  {# Breadcrumb / topbar #}
+  <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center gap-2 text-sm text-zinc-400">
+      <a href="{% url 'wishlists:dashboard' %}" class="hover:text-zinc-200">Lists</a>
+      <span class="text-zinc-600">›</span>
+      <span class="text-zinc-200">{{ wishlist.name }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      {% if is_owner %}
+        <button hx-get="{% url 'wishlists:share_panel' wishlist.pk %}"
+                hx-target="#share-modal" hx-swap="innerHTML"
+                onclick="document.getElementById('share-modal-wrap').classList.remove('hidden')"
+                class="rounded-md bg-ink-700 px-3 py-1.5 text-sm hover:bg-ink-600">
+          Share
+        </button>
+        <a href="{% url 'wishlists:edit' wishlist.pk %}"
+           class="rounded-md bg-ink-700 px-3 py-1.5 text-sm hover:bg-ink-600">Settings</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Header card #}
+  <div class="rounded-2xl bg-gradient-to-br from-ink-900 to-ink-800 ring-1 ring-ink-700 p-6 mb-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-wider text-emerald-300">
+            {{ wishlist.get_occasion_display }}
+          </span>
+          {% if wishlist.surprise_mode %}
+            <span class="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-wider text-amber-300"
+                  title="Owner won't see Purchased status until event date">Surprise</span>
+          {% endif %}
+          {% if wishlist.is_public %}
+            <span class="rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-mono uppercase tracking-wider text-sky-300">Public</span>
+          {% endif %}
+        </div>
+        <h1 class="text-3xl font-semibold">{{ wishlist.name }}</h1>
+        {% if wishlist.description %}
+          <p class="text-zinc-400 mt-1 max-w-2xl">{{ wishlist.description }}</p>
+        {% endif %}
+      </div>
+      {% if wishlist.event_date %}
+        <div class="text-right">
+          <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Event</div>
+          <div class="text-lg font-medium">{{ wishlist.event_date|date:"M j, Y" }}</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# External links #}
+  <div class="mb-6">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-xs font-mono uppercase tracking-widest text-zinc-500">External lists</h2>
+    </div>
+    <div id="external-links" class="flex flex-wrap gap-2">
+      {% for link in external_links %}
+        {% include "wishlists/partials/_external_link.html" with link=link wishlist=wishlist can_edit=can_edit %}
+      {% endfor %}
+      {% if can_edit %}
+        <form hx-post="{% url 'wishlists:link_create' wishlist.pk %}"
+              hx-target="#external-links" hx-swap="beforeend"
+              hx-on::after-request="this.reset()"
+              class="flex items-center gap-2">
+          {% csrf_token %}
+          <input name="label" placeholder="Label" required
+                 class="rounded-md bg-ink-800 ring-1 ring-ink-700 px-2 py-1 text-xs text-zinc-100 w-24">
+          <input name="url" type="url" placeholder="https://amazon.com/..." required
+                 class="rounded-md bg-ink-800 ring-1 ring-ink-700 px-2 py-1 text-xs text-zinc-100 w-64">
+          <button class="text-xs text-emerald-400 hover:text-emerald-300">+ add</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Items #}
+  <div class="rounded-xl bg-ink-900 ring-1 ring-ink-700 overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-3 border-b border-ink-700">
+      <h2 class="text-xs font-mono uppercase tracking-widest text-zinc-500">Items</h2>
+      {% if can_edit %}
+        <button hx-get="{% url 'wishlists:item_create' wishlist.pk %}"
+                hx-target="#item-form-slot" hx-swap="innerHTML"
+                class="text-xs text-emerald-400 hover:text-emerald-300">+ Add item</button>
+      {% endif %}
+    </div>
+
+    <div id="item-form-slot"></div>
+
+    <div id="items-list" class="divide-y divide-ink-700">
+      {% for item in items %}
+        {% include "wishlists/partials/_item_row.html" with item=item wishlist=wishlist can_edit=can_edit is_owner=is_owner Status=Status %}
+      {% empty %}
+        <div class="px-8 py-16 text-center text-zinc-500 text-sm">
+          {% if can_edit %}Add your first item above.{% else %}No items yet.{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{# Share modal #}
+<div id="share-modal-wrap" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm grid place-items-center p-4"
+     onclick="if(event.target===this) this.classList.add('hidden')">
+  <div id="share-modal" class="w-full max-w-xl bg-ink-900 rounded-2xl ring-1 ring-ink-700 p-6"></div>
+</div>
+{% endblock %}

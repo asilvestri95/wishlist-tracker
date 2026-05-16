@@ -1,0 +1,12 @@
+<span class="inline-flex items-center gap-1.5 rounded-full bg-ink-800 ring-1 ring-ink-700 pl-3 pr-1 py-1 text-xs">
+  <a href="{{ link.url }}" target="_blank" rel="noopener" class="text-sky-300 hover:text-sky-200">
+    {{ link.label }} ↗
+  </a>
+  {% if can_edit %}
+    <button hx-post="{% url 'wishlists:link_delete' wishlist.pk link.pk %}"
+            hx-target="closest span" hx-swap="outerHTML"
+            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+            hx-confirm="Remove this link?"
+            class="rounded-full w-5 h-5 grid place-items-center text-zinc-500 hover:text-rose-400 hover:bg-ink-700">×</button>
+  {% endif %}
+</span>

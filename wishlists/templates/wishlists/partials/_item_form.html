@@ -1,0 +1,61 @@
+{% load static %}
+<form hx-post="{% if item %}{% url 'wishlists:item_edit' wishlist.pk item.pk %}{% else %}{% url 'wishlists:item_create' wishlist.pk %}{% endif %}"
+      hx-target="{% if item %}#item-{{ item.pk }}{% else %}#items-list{% endif %}"
+      hx-swap="{% if item %}outerHTML{% else %}beforeend{% endif %}"
+      hx-on::after-request="if(event.detail.successful) this.closest('#item-form-slot, [id^=item-]').innerHTML = ''"
+      class="bg-ink-800 px-5 py-4 border-b border-ink-700">
+  {% csrf_token %}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <label class="text-xs text-zinc-400 md:col-span-2">
+      Name
+      {{ form.name }}
+      {% if form.name.errors %}<div class="text-xs text-rose-400 mt-1">{{ form.name.errors|join:", " }}</div>{% endif %}
+    </label>
+    <label class="text-xs text-zinc-400">
+      Store
+      {{ form.store }}
+    </label>
+    <label class="text-xs text-zinc-400">
+      Price
+      {{ form.price }}
+    </label>
+    <label class="text-xs text-zinc-400">
+      Priority
+      {{ form.priority }}
+    </label>
+    <label class="text-xs text-zinc-400">
+      Status
+      {{ form.status }}
+    </label>
+    <label class="text-xs text-zinc-400">
+      Category
+      <select name="category" id="id_category"
+              onchange="document.getElementById('size-wrap').style.display = this.value === 'clothing' ? 'block' : 'none'"
+              class="w-full rounded-md border-0 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 ring-1 ring-inset ring-zinc-700 focus:ring-2 focus:ring-emerald-500">
+        {% for value, label in form.category.field.choices %}
+          <option value="{{ value }}" {% if form.category.value == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label id="size-wrap" class="text-xs text-zinc-400" style="{% if form.category.value != 'clothing' %}display:none{% endif %}">
+      Size
+      {{ form.size }}
+    </label>
+    <label class="text-xs text-zinc-400 md:col-span-2">
+      URL
+      {{ form.url }}
+    </label>
+    <label class="text-xs text-zinc-400 md:col-span-2">
+      Notes
+      {{ form.notes }}
+    </label>
+  </div>
+  <div class="mt-4 flex items-center justify-end gap-2">
+    <button type="button"
+            onclick="this.closest('form').parentNode.innerHTML = ''"
+            class="rounded-md px-3 py-1.5 text-sm text-zinc-400 hover:text-zinc-100">Cancel</button>
+    <button class="rounded-md bg-emerald-500 px-4 py-1.5 text-sm font-medium text-emerald-950 hover:bg-emerald-400">
+      {% if item %}Save changes{% else %}Add item{% endif %}
+    </button>
+  </div>
+</form>

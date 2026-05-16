@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="min-h-screen grid place-items-center px-4">
+  <div class="w-full max-w-sm">
+    <div class="text-center mb-6">
+      <div class="text-xs font-mono uppercase tracking-widest text-zinc-500">Wishlist Tracker</div>
+      <div class="text-2xl font-semibold mt-1">{% block account_title %}{% endblock %}</div>
+    </div>
+    <div class="rounded-2xl bg-ink-900 ring-1 ring-ink-700 p-6">
+      {% block account_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

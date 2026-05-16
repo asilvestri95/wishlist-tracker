@@ -1,0 +1,89 @@
+{% with prio=item.priority status=item.status %}
+<div id="item-{{ item.pk }}" class="grid grid-cols-12 gap-3 items-center px-5 py-3 hover:bg-ink-800/40">
+  {# Priority chip + name #}
+  <div class="col-span-5 flex items-center gap-3 min-w-0">
+    <span class="shrink-0 w-1.5 h-8 rounded-full
+      {% if prio == 'high' %}bg-rose-500
+      {% elif prio == 'medium' %}bg-amber-400
+      {% else %}bg-zinc-500{% endif %}"
+      title="Priority: {{ item.get_priority_display }}"></span>
+    <div class="min-w-0">
+      <div class="flex items-center gap-2">
+        <span class="font-medium truncate {% if status == 'received' %}line-through text-zinc-500{% endif %}">
+          {{ item.name }}
+        </span>
+        {% if item.category == 'clothing' and item.size %}
+          <span class="font-mono text-[10px] rounded bg-ink-700 px-1.5 py-0.5 text-zinc-300">size {{ item.size }}</span>
+        {% endif %}
+      </div>
+      <div class="text-xs text-zinc-500 mt-0.5 truncate">
+        {% if item.store %}{{ item.store }}{% endif %}
+        {% if item.price %} · ${{ item.price }}{% endif %}
+        {% if item.notes %} · <span class="text-zinc-400">{{ item.notes|truncatechars:60 }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# Category #}
+  <div class="col-span-2 text-xs text-zinc-400 font-mono uppercase tracking-wider">
+    {{ item.get_category_display }}
+  </div>
+
+  {# Status pill (cycle button if can_edit) #}
+  <div class="col-span-2">
+    {% if can_edit %}
+      <button hx-post="{% url 'wishlists:item_cycle_status' wishlist.pk item.pk %}"
+              hx-target="#item-{{ item.pk }}" hx-swap="outerHTML"
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium
+              {% if status == 'wanted' %}bg-zinc-500/10 text-zinc-300 ring-1 ring-zinc-500/30
+              {% elif status == 'purchased' %}bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/40
+              {% else %}bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40{% endif %}">
+        {{ item.get_status_display }}
+      </button>
+    {% else %}
+      <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium
+        {% if status == 'wanted' %}bg-zinc-500/10 text-zinc-300
+        {% elif status == 'purchased' %}bg-amber-500/15 text-amber-300
+        {% else %}bg-emerald-500/15 text-emerald-300{% endif %}">
+        {{ item.get_status_display }}
+      </span>
+    {% endif %}
+    {% if item.purchased_by and not item._was_masked %}
+      <div class="text-[10px] text-zinc-500 mt-0.5">by {{ item.purchased_by.short_name }}</div>
+    {% endif %}
+  </div>
+
+  {# Actions #}
+  <div class="col-span-3 flex items-center justify-end gap-1.5">
+    {% if item.url %}
+      <a href="{{ item.url }}" target="_blank" rel="noopener"
+         class="rounded-md p-1.5 text-zinc-400 hover:text-emerald-300 hover:bg-ink-700" title="Open URL">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M14 3h7m0 0v7m0-7L10 14M5 5h4m-4 0v14h14v-4"/>
+        </svg>
+      </a>
+    {% endif %}
+    {% if can_edit %}
+      <button hx-get="{% url 'wishlists:item_edit' wishlist.pk item.pk %}"
+              hx-target="#item-{{ item.pk }}" hx-swap="outerHTML"
+              class="rounded-md p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-ink-700" title="Edit">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+      </button>
+      <button hx-post="{% url 'wishlists:item_delete' wishlist.pk item.pk %}"
+              hx-target="#item-{{ item.pk }}" hx-swap="outerHTML"
+              hx-confirm="Delete '{{ item.name }}'?"
+              hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+              class="rounded-md p-1.5 text-zinc-400 hover:text-rose-400 hover:bg-ink-700" title="Delete">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a2 2 0 012-2h2a2 2 0 012 2v3"/>
+        </svg>
+      </button>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}

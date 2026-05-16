@@ -1,0 +1,62 @@
+{% extends "shell.html" %}
+
+{% block title %}Your wishlists{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-8 py-10">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <div class="text-xs font-mono uppercase tracking-widest text-zinc-500">Dashboard</div>
+      <h1 class="text-3xl font-semibold mt-1">Your wishlists</h1>
+    </div>
+    <a href="{% url 'wishlists:create' %}"
+       class="inline-flex items-center gap-2 rounded-md bg-emerald-500 px-4 py-2 text-sm font-medium text-emerald-950 hover:bg-emerald-400">
+      + New list
+    </a>
+  </div>
+
+  <section class="mb-10">
+    <h2 class="text-xs font-mono uppercase tracking-widest text-zinc-500 mb-3">Owned by you</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for wl in owned %}
+        <a href="{% url 'wishlists:detail' wl.pk %}"
+           class="block rounded-xl bg-ink-900 ring-1 ring-ink-700 p-5 hover:ring-emerald-500/40 transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-300/80">
+              {{ wl.get_occasion_display }}
+            </span>
+            {% if wl.is_public %}<span class="text-[10px] font-mono uppercase text-zinc-500">Public</span>{% endif %}
+          </div>
+          <div class="font-semibold text-lg truncate">{{ wl.name }}</div>
+          <div class="text-xs text-zinc-500 mt-1">
+            {{ wl.items.count }} item{{ wl.items.count|pluralize }}
+            {% if wl.event_date %} · {{ wl.event_date|date:"M j, Y" }}{% endif %}
+          </div>
+        </a>
+      {% empty %}
+        <div class="col-span-full rounded-xl border border-dashed border-ink-600 p-10 text-center text-zinc-500">
+          You don't have any wishlists yet. Create your first one!
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if shared %}
+  <section>
+    <h2 class="text-xs font-mono uppercase tracking-widest text-zinc-500 mb-3">Shared with you</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for wl in shared %}
+        <a href="{% url 'wishlists:detail' wl.pk %}"
+           class="block rounded-xl bg-ink-900 ring-1 ring-ink-700 p-5 hover:ring-emerald-500/40 transition">
+          <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+            {{ wl.owner.short_name }}'s list
+          </div>
+          <div class="font-semibold text-lg mt-1 truncate">{{ wl.name }}</div>
+          <div class="text-xs text-zinc-500 mt-1">{{ wl.items.count }} items</div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

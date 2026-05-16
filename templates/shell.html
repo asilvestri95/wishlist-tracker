@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="flex h-screen">
+  {# Activity bar #}
+  <nav class="w-12 shrink-0 bg-ink-950 border-r border-ink-700 flex flex-col items-center py-3 gap-1">
+    <a href="{% url 'wishlists:dashboard' %}"
+       class="w-10 h-10 grid place-items-center rounded-md text-zinc-400 hover:text-emerald-400 hover:bg-ink-800"
+       title="Lists">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 6h13M3 12h13M3 18h13M20 6h.01M20 12h.01M20 18h.01"/>
+      </svg>
+    </a>
+    <a href="{% url 'wishlists:create' %}"
+       class="w-10 h-10 grid place-items-center rounded-md text-zinc-400 hover:text-emerald-400 hover:bg-ink-800"
+       title="New list">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+      </svg>
+    </a>
+    <div class="flex-1"></div>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}
+        <button class="w-10 h-10 grid place-items-center rounded-md text-zinc-400 hover:text-rose-400 hover:bg-ink-800"
+                title="Sign out">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M15 12H3m0 0l4-4m-4 4l4 4m6-12h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/>
+          </svg>
+        </button>
+      </form>
+    {% endif %}
+  </nav>
+
+  {# Sidebar #}
+  <aside class="w-64 shrink-0 bg-ink-900 border-r border-ink-700 flex flex-col">
+    <div class="px-4 py-3 border-b border-ink-700">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Wishlist</div>
+      <div class="text-sm font-semibold text-zinc-100 mt-0.5">{{ user.short_name|default:"Welcome" }}</div>
+    </div>
+    <div class="flex-1 overflow-y-auto scrollbar-thin px-2 py-3 space-y-4">
+      <div>
+        <div class="px-2 mb-1 text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+          My lists
+        </div>
+        {% for wl in sidebar_owned %}
+          <a href="{% url 'wishlists:detail' wl.pk %}"
+             class="flex items-center justify-between px-2 py-1.5 rounded text-sm
+                    {% if wishlist.pk == wl.pk %}bg-ink-700 text-emerald-300{% else %}text-zinc-300 hover:bg-ink-800{% endif %}">
+            <span class="truncate flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full
+                {% if wl.occasion == 'birthday' %}bg-pink-400
+                {% elif wl.occasion == 'christmas' %}bg-emerald-400
+                {% elif wl.occasion == 'anniversary' %}bg-violet-400
+                {% else %}bg-zinc-500{% endif %}"></span>
+              {{ wl.name }}
+            </span>
+            <span class="font-mono text-[10px] text-zinc-500">{{ wl.items.count }}</span>
+          </a>
+        {% empty %}
+          <div class="px-2 text-xs text-zinc-500">No lists yet.</div>
+        {% endfor %}
+        <a href="{% url 'wishlists:create' %}"
+           class="mt-2 flex items-center gap-2 px-2 py-1.5 rounded text-xs text-emerald-400 hover:bg-ink-800">
+          <span>+ New list</span>
+        </a>
+      </div>
+
+      {% if sidebar_shared %}
+        <div>
+          <div class="px-2 mb-1 text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+            Shared with me
+          </div>
+          {% for wl in sidebar_shared %}
+            <a href="{% url 'wishlists:detail' wl.pk %}"
+               class="flex items-center justify-between px-2 py-1.5 rounded text-sm
+                      {% if wishlist.pk == wl.pk %}bg-ink-700 text-emerald-300{% else %}text-zinc-300 hover:bg-ink-800{% endif %}">
+              <span class="truncate">{{ wl.name }}</span>
+              <span class="font-mono text-[10px] text-zinc-500">{{ wl.owner.short_name }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  {# Main #}
+  <main class="flex-1 overflow-y-auto scrollbar-thin">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

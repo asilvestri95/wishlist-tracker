@@ -1,0 +1,9 @@
+{% if wishlist.is_public and wishlist.public_slug %}
+  <div id="public-section" class="mt-3 flex items-center gap-2">
+    <input readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'wishlists:public' wishlist.public_slug %}"
+           onclick="this.select()"
+           class="flex-1 font-mono text-xs bg-ink-900 ring-1 ring-ink-700 rounded px-2 py-1 text-zinc-300">
+  </div>
+{% else %}
+  <div id="public-section"></div>
+{% endif %}

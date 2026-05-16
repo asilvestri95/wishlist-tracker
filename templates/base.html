@@ -1,0 +1,56 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Wishlist{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            // VS Code-ish surfaces blended with Monarch warmth
+            ink: {
+              950: '#0b0d10',
+              900: '#11141a',
+              800: '#171b22',
+              700: '#1f242d',
+              600: '#2a313c',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    [x-cloak] { display: none !important; }
+    .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #2a313c; border-radius: 4px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-ink-950 text-zinc-100 font-sans antialiased h-screen overflow-hidden">
+  {% block body %}{% endblock %}
+
+  {% if messages %}
+    <div class="fixed bottom-4 right-4 z-50 space-y-2">
+      {% for msg in messages %}
+        <div class="rounded-lg bg-ink-700 px-4 py-3 text-sm shadow-lg ring-1 ring-emerald-500/30">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</body>
+</html>

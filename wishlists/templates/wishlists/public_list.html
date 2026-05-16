@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{{ wishlist.name }} — public wishlist{% endblock %}
+
+{% block body %}
+<div class="max-w-3xl mx-auto px-6 py-12">
+  <div class="text-xs font-mono uppercase tracking-widest text-zinc-500">
+    {{ wishlist.owner.short_name }}'s {{ wishlist.get_occasion_display|lower }} list
+  </div>
+  <h1 class="text-4xl font-semibold mt-2">{{ wishlist.name }}</h1>
+  {% if wishlist.description %}
+    <p class="text-zinc-400 mt-2">{{ wishlist.description }}</p>
+  {% endif %}
+  {% if wishlist.event_date %}
+    <div class="mt-2 text-sm text-zinc-500">Event: {{ wishlist.event_date|date:"F j, Y" }}</div>
+  {% endif %}
+
+  {% if external_links %}
+    <div class="mt-6 flex flex-wrap gap-2">
+      {% for link in external_links %}
+        <a href="{{ link.url }}" target="_blank" rel="noopener"
+           class="inline-flex items-center rounded-full bg-ink-800 ring-1 ring-ink-700 px-3 py-1 text-xs text-sky-300 hover:text-sky-200">
+          {{ link.label }} ↗
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="mt-8 rounded-xl bg-ink-900 ring-1 ring-ink-700 divide-y divide-ink-700">
+    {% for item in items %}
+      <div class="px-5 py-4 flex items-start gap-4">
+        <span class="shrink-0 w-1.5 h-10 rounded-full
+          {% if item.priority == 'high' %}bg-rose-500
+          {% elif item.priority == 'medium' %}bg-amber-400
+          {% else %}bg-zinc-500{% endif %}"></span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-medium {% if item.status == 'received' %}line-through text-zinc-500{% endif %}">{{ item.name }}</span>
+            {% if item.category == 'clothing' and item.size %}
+              <span class="font-mono text-[10px] rounded bg-ink-700 px-1.5 py-0.5 text-zinc-300">size {{ item.size }}</span>
+            {% endif %}
+            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px]
+              {% if item.status == 'wanted' %}bg-zinc-500/10 text-zinc-300
+              {% elif item.status == 'purchased' %}bg-amber-500/15 text-amber-300
+              {% else %}bg-emerald-500/15 text-emerald-300{% endif %}">
+              {{ item.get_status_display }}
+            </span>
+          </div>
+          <div class="text-xs text-zinc-500 mt-1">
+            {% if item.store %}{{ item.store }}{% endif %}
+            {% if item.price %} · ${{ item.price }}{% endif %}
+          </div>
+          {% if item.notes %}<div class="text-sm text-zinc-400 mt-1">{{ item.notes }}</div>{% endif %}
+        </div>
+        {% if item.url %}
+          <a href="{{ item.url }}" target="_blank" rel="noopener"
+             class="text-xs text-sky-300 hover:text-sky-200 shrink-0">Open ↗</a>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="px-8 py-16 text-center text-zinc-500 text-sm">No items yet.</div>
+    {% endfor %}
+  </div>
+
+  <div class="mt-10 text-center text-xs text-zinc-600">Powered by Wishlist Tracker</div>
+</div>
+{% endblock %}
